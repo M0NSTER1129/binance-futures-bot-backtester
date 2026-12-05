@@ -1,45 +1,48 @@
-# binance-futures-bot-backtester
-Python trading bot &amp; event-driven backtester for Binance Futures (USDT-M)
-# Binance Futures Trading Bot & Event-Driven Backtester (Python)
+# Binance Futures Bot & Event-Driven Backtester (Python) — v1.1
 
-Production-ready Python algorithmic trading framework and event-driven backtester for **Binance Futures (USDT-M)**. Covered by automated tests (`18/18 pytest passed`), Docker-ready, and delivered as a standalone ZIP source code archive.
+Production-ready Python framework for algorithmic trading and realistic backtesting on **Binance Futures (USDT-M)**.
 
-> **[Download Full Source Code (ZIP) on Boosty — 2990 ₽](https://boosty.to/productioncrupto1/posts/c75a22ce-1e86-4578-9fbf-da7199939734?share=post_link)**  
+**[Get full v1.1 ZIP archive on Boosty (2 990 ₽ — launch price)](https://boosty.to/productioncrypto1/posts/d59bc229-a3b9-4ec7-8b5c-c71aff381048)**
 > *(Instant file access after payment • Russian & international cards accepted)*
 
 ---
 
-## Key Features
-- **Event-Driven Architecture:** Clean Python trading engine and backtester designed to prevent lookahead bias and ensure deterministic reproducibility.
-- **Automated Testing:** Full `pytest` suite (**18/18 tests passing**).
-- **Ready-to-Use Configs:** YAML strategy configs for `BTCUSDT 15m` and `ETHUSDT 15m` + `.env.example` template.
-- **Docker Support:** Includes `docker-compose.yml` and step-by-step `README.md` documentation.
+## Key Features (v1.1)
 
-## Backtest Results (365 Days, Real Binance USDT-M Data, 0.5% Risk/Trade)
+* **Event-Driven Architecture:** Clean Python trading engine and backtester designed to prevent look-ahead bias and ensure deterministic reproducibility by seed.
+* **Real Historical Funding Rates:** Uses actual Binance 8-hour funding rates (`.parquet`) applied directly to portfolio equity during clearing.
+* **Stop-Order Slippage Stress Test:** Dedicated `stop_slippage_pct` penalty to test strategy survival under realistic market impulse slippage.
+* **Advanced Reporting:** Separate Long / Short breakdown and Buy & Hold benchmark curve on `equity_curve.png`.
+* **Automated Testing:** Full `pytest` suite (**18/18 tests passing**).
+* **Ready-to-Use Configs & Docker:** YAML configs for `BTCUSDT 15m` and `ETHUSDT 15m`, `.env.example`, `docker-compose.yml`, and step-by-step `README.md`.
 
-| Pair | Test Type | Profit Factor | Max Drawdown | Sharpe / Calmar | Trades |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **BTCUSDT (15m)** | Historical (365d) | **1.39** | **3.05%** | 1.13 / 1.52 | 53 |
-| **ETHUSDT (15m)** | Blind Out-of-Sample (no overfitting) | **1.04** | **4.65%** | Monte Carlo p95 DD: 9.48% (500 sims) | 64 |
+## Backtest Results (v1.1 — Real Binance USDT-M Data, 15m, Real Funding, 1% Risk/Trade)
+
+| Pair | Return | Buy & Hold | Max Drawdown | Key Metrics |
+| :--- | :--- | :--- | :--- | :--- |
+| **BTCUSDT (15m)** | **+4.65%** | +134.82% | **4.20%** | 83 trades \| WR 43.37% \| PF **1.30** \| +0.089R |
+| **ETHUSDT (15m)** | **+8.95%** | +12.23% | **7.06%** | Calmar **1.27** |
 
 ### Equity & Drawdown Curves
 ![Equity Curve](equity_curve.png)
 ![Drawdown Curve](drawdown_curve.png)
 
+*Need a custom strategy (e.g., from TradingView) ported to Python, stress-tested with real funding/slippage, and packaged in Docker? Reach out via Boosty DMs.*
+
 ---
 
 ## Описание на русском
 
-Готовый исходный код торгового бота и event-driven бэктестера для **Binance Futures (USDT-M)** на Python.
+Готовый исходный код торгового бота и event-driven бэктестера для **Binance Futures (USDT-M)** на Python — релиз **v1.1**.
 
-**Что внутри ZIP-архива:**
-- Полный исходный код торгового движка и событийного бэктестера на Python
-- Автотесты `pytest` (18/18 passed)
-- Готовые YAML-конфиги (`BTCUSDT 15m`, `ETHUSDT 15m`) и шаблон `.env.example`
-- `docker-compose.yml` и подробная инструкция по запуску `README.md`
+**Что внутри ZIP-архива (неэксклюзивная лицензия):**
+* Полный исходный код торгового движка и событийного бэктестера на Python (защита от look-ahead bias, воспроизводимость по seed)
+* Реальный исторический 8-часовой фандинг Binance (`.parquet`) с учётом клиринга прямо в балансе портфеля
+* Стресс-тест проскальзывания стоп-ордеров (`stop_slippage_pct`)
+* Расширенная аналитика: отдельная статистика по Long / Short и сравнение с кривой Buy & Hold на графике `equity_curve.png`
+* Автотесты `pytest` (18/18 passed)
+* Готовые YAML-конфиги (`BTCUSDT 15m`, `ETHUSDT 15m`), шаблон `.env.example`, `docker-compose.yml` и подробная инструкция по запуску `README.md`
 
-👉 **[Получить полный ZIP-архив на Boosty (2990 ₽)](https://boosty.to/productioncrupto1/posts/c75a22ce-1e86-4578-9fbf-da7199939734?share=post_link)** — доступ к скачиванию открывается сразу после оплаты.
+**[Получить полный ZIP-архив v1.1 на Boosty (2 990 ₽)](https://boosty.to/productioncrypto1/posts/d59bc229-a3b9-4ec7-8b5c-c71aff381048)** — доступ к скачиванию открывается сразу после оплаты.
 
----
-
-*Disclaimer: This repository showcases software source code for algorithmic trading and strategy testing. It is not financial or investment advice and does not guarantee future profitability. Non-exclusive license for personal use and modification.*
+*Если у вас есть своя торговая стратегия (например, из TradingView) и нужно перенести её на этот каркас, проверить с реальным фандингом и завернуть в Docker — пишите в личные сообщения на Boosty.*
