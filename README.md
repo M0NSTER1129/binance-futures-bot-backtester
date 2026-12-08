@@ -1,48 +1,82 @@
-# Binance Futures Bot & Event-Driven Backtester (Python) — v1.1
+# Binance Quant System (`BTCUSDT 15m`)
 
-Production-ready Python framework for algorithmic trading and realistic backtesting on **Binance Futures (USDT-M)**.
+Event-driven алгоритмическая торговая система и движок бэктестинга на Python для фьючерсов Binance (USDT-M) с интеграцией Telegram-бота, защитой от Lookahead Bias и стресс-тестированием по методу Монте-Карло.
 
-**[Get full v1.1 ZIP archive on Boosty (2 990 ₽ — launch price)](https://boosty.to/productioncrypto1/posts/d59bc229-a3b9-4ec7-8b5c-c71aff381048)**
-> *(Instant file access after payment • Russian & international cards accepted)*
+## What's New in v1.2
 
----
+- **Ускорение предрасчёта сигналов:** батч-движок `precompute_signals()` обрабатывает годовой ряд `15m` менее чем за `2 сек` на инструмент со `100%` побитовым совпадением (`0 ULP`) с пошаговым онлайн-вызовом `evaluate()`.
+- **Каузальный фильтр тренда `4h EMA200`:** внутренняя агрегация завершённых `16 × 15m` UTC-баров без подглядывания в будущее для отсечения контртрендовых входов на старшем горизонте.
+- **Качество и типизация:** `66` автотестов на `pytest`, проверки линтером `ruff` и строгая статическая типизация `mypy --strict`.
 
-## Key Features (v1.1)
+## Ключевые особенности архитектуры
 
-* **Event-Driven Architecture:** Clean Python trading engine and backtester designed to prevent look-ahead bias and ensure deterministic reproducibility by seed.
-* **Real Historical Funding Rates:** Uses actual Binance 8-hour funding rates (`.parquet`) applied directly to portfolio equity during clearing.
-* **Stop-Order Slippage Stress Test:** Dedicated `stop_slippage_pct` penalty to test strategy survival under realistic market impulse slippage.
-* **Advanced Reporting:** Separate Long / Short breakdown and Buy & Hold benchmark curve on `equity_curve.png`.
-* **Automated Testing:** Full `pytest` suite (**18/18 tests passing**).
-* **Ready-to-Use Configs & Docker:** YAML configs for `BTCUSDT 15m` and `ETHUSDT 15m`, `.env.example`, `docker-compose.yml`, and step-by-step `README.md`.
+- **Clean Architecture:** чёткое разделение слоёв (`domain`, `application`, `infrastructure`, `presentation`, `backtest`, `ml`).
+- **Event-Driven Backtester:** побарная симуляция с жёстким контролем выравнивания времени (`Time Alignment`) и автоматической защитой от подглядывания в будущее (`LookaheadBiasError`).
+- **Реалистичная модель исполнения:** учёт комиссий Maker/Taker (включая лимитное исполнение `TP2`), проскальзывания и ограничений риск-менеджмента.
+- **Контроль риска:** фиксированный риск на сделку (`0.5%` от капитала), расчёт стоп-лосса по волатильности (`ATR × 2.2`, `min R:R = 3.0`), `Kill Switch` и 500 симуляций Монте-Карло для оценки вероятности разорения (`prob_of_ruin`).
+- **Загрузка реальных данных:** встроенный асинхронный загрузчик исторических свечей с Binance API с агрегацией `15m -> 1h` в формат Parquet.
+- **Покрытие тестами:** полный набор unit-, integration- и e2e-тестов на `pytest` (индикаторы, защита от lookahead, воспроизводимость по `seed`, риск-менеджмент, ML-модуль, Telegram-бот).
 
-## Backtest Results (v1.1 — Real Binance USDT-M Data, 15m, Real Funding, 1% Risk/Trade)
+## Логика стратегии (`Baseline v2`)
 
-| Pair | Return | Buy & Hold | Max Drawdown | Key Metrics |
-| :--- | :--- | :--- | :--- | :--- |
-| **BTCUSDT (15m)** | **+4.65%** | +134.82% | **4.20%** | 83 trades \| WR 43.37% \| PF **1.30** \| +0.089R |
-| **ETHUSDT (15m)** | **+8.95%** | +12.23% | **7.06%** | Calmar **1.27** |
+Специализированная трендово-импульсная стратегия для **`BTCUSDT` (`15m`)**:
+- **Глобальный тренд:** мультитаймфреймовые каузальные фильтры `4H EMA 200` и `1H EMA 50 / EMA 200`.
+- **Импульс и режим рынка:** фильтрация по силе тренда (`ADX >= 26.0`), диапазонам `RSI` и аномалиям волатильности.
+- **Поток ордеров (Order Flow):** подтверждение перевеса рыночных покупателей/продавцов по `taker_buy_volume`.
+- **Защита от шума:** отсечение узких стопов (`SL >= 0.5%`) и высоковолатильного новостного окна.
 
-### Equity & Drawdown Curves
-![Equity Curve](equity_curve.png)
-![Drawdown Curve](drawdown_curve.png)
+## Результаты бэктеста (365 дней, реальные данные Binance)
 
-*Need a custom strategy (e.g., from TradingView) ported to Python, stress-tested with real funding/slippage, and packaged in Docker? Reach out via Boosty DMs.*
+Параметры настроены под **`BTCUSDT 15m`**. Прогон на **`ETHUSDT 15m`** выполнен **вслепую (Out-of-Sample)** без единого изменения параметров для проверки отсутствия переобучения.
 
----
+| Метрика | `BTCUSDT 15m` (Основная) | `ETHUSDT 15m` (Слепой OOS) |
+| :--- | :---: | :---: |
+| **Стартовый капитал** | `$10 000.00` | `$10 000.00` |
+| **Итоговый баланс** | **`$10 462.15` (`+4.62%`)** | **`$10 066.88` (`+0.67%`)** |
+| **Profit Factor** | **`1.39`** (`1.3886`) | **`1.04`** (`1.0392`) |
+| **Всего сделок / Win Rate** | `53` (`32.08%`) | `64` (`26.56%`) |
+| **Expectancy (`avg_r`)** | **`+0.16R`** | `-0.05R` |
+| **Max Drawdown** | **`3.05%`** | `4.65%` |
+| **Sharpe Ratio (ann.)** | **`1.13`** | `0.15` |
+| **Calmar Ratio** | **`1.52`** | `0.14` |
+| **Monte Carlo p95 Max DD (500 sim.)** | `6.13%` (медиана `3.07%`) | `9.48%` |
+| **Monte Carlo Prob. of Ruin** | **`0.0%`** | **`0.0%`** |
 
-## Описание на русском
+**Устойчивость `BTCUSDT` по полугодиям:**
+- **1-я половина года (`26` сделок):** `PF 1.00`, `+$0.6` (безубыточное прохождение боковика).
+- **2-я половина года (`27` сделок):** `PF 1.89`, `+$461.5` (реализация трендовых движений).
 
-Готовый исходный код торгового бота и event-driven бэктестера для **Binance Futures (USDT-M)** на Python — релиз **v1.1**.
+### Кривые доходности и просадки (`BTCUSDT 15m`)
 
-**Что внутри ZIP-архива (неэксклюзивная лицензия):**
-* Полный исходный код торгового движка и событийного бэктестера на Python (защита от look-ahead bias, воспроизводимость по seed)
-* Реальный исторический 8-часовой фандинг Binance (`.parquet`) с учётом клиринга прямо в балансе портфеля
-* Стресс-тест проскальзывания стоп-ордеров (`stop_slippage_pct`)
-* Расширенная аналитика: отдельная статистика по Long / Short и сравнение с кривой Buy & Hold на графике `equity_curve.png`
-* Автотесты `pytest` (18/18 passed)
-* Готовые YAML-конфиги (`BTCUSDT 15m`, `ETHUSDT 15m`), шаблон `.env.example`, `docker-compose.yml` и подробная инструкция по запуску `README.md`
+![Equity Curve BTCUSDT 15m](data/reports/baseline_btc_15m/equity_curve.png)
+![Drawdown Curve BTCUSDT 15m](data/reports/baseline_btc_15m/drawdown_curve.png)
 
-**[Получить полный ZIP-архив v1.1 на Boosty (2 990 ₽)](https://boosty.to/productioncrypto1/posts/d59bc229-a3b9-4ec7-8b5c-c71aff381048)** — доступ к скачиванию открывается сразу после оплаты.
+### Мультивалютная корзина v1.2 (7 монет, единый пул `$10 000`, без подбора параметров)
 
-*Если у вас есть своя торговая стратегия (например, из TradingView) и нужно перенести её на этот каркас, проверить с реальным фандингом и завернуть в Docker — пишите в личные сообщения на Boosty.*
+Корзина: **`BTC`, `ETH`, `SOL`, `BNB`, `XRP`, `LINK`, `AVAX`** (`15m`, `Long + Short`, фильтр `4h EMA200`, исполнение на открытии бара `t+1`, комиссии и 8ч фандинг учтены). Все прогоны выполнены на фиксированных параметрах `configs/baseline_btc_15m.yaml`.
+
+| Метрика (`Shared Margin $10 000`) | `2025–2026` (Падающий рынок, риск `0.5%`) | `2024–2025` (Слепой OOS, риск `0.5%`) | `2024–2025` (Слепой OOS, риск `0.25%`) |
+| :--- | :---: | :---: | :---: |
+| **Итоговый баланс / Доходность** | **`$11 201.51` (`+12.02%`)** | **`$11 605.43` (`+16.05%`)** | **`$11 284.56` (`+12.85%`)** |
+| **Profit Factor** | **`1.14`** (`1.1350`) | **`1.20`** (`1.2044`) | **`1.27`** (`1.2717`) |
+| **Сделок (`L / S`) / Win Rate** | `320` (`105 / 215`) / `28.75%` | `233` (`95 / 138`) / `30.90%` | `243` (`98 / 145`) / `32.10%` |
+| **Прибыльных монет из 7** | `5 / 7` (`BTC +7.58%`, `XRP +9.32%`) | `6 / 7` (`LINK +6.24%`, `BNB +5.61%`) | `5 / 7` (`LINK +4.83%`, `BNB +4.13%`) |
+| **Expectancy (`avg_r`)** | `+0.04R` | **`+0.14R`** | **`+0.19R`** |
+| **Max Drawdown** | `17.63%` (`13.87%` при `max_open=2`) | `8.32%` | **`4.44%`** |
+| **Sharpe / Calmar Ratio** | `0.75` / `0.68` | **`1.16` / `1.93`** | **`1.53` / `2.90`** |
+| **Monte Carlo p95 Max DD / Ruin** | `18.34%` / **`0.0%`** | `14.70%` / **`0.0%`** | **`7.75%` / `0.0%`** |
+
+> В падающем рынке `2025–2026` (где Buy & Hold по монетам корзины составил от `-32.6%` до `-57.5%`) ограничение числа одновременных позиций на общем пуле снижает просадку с `17.63%` до `15.60%` (`max_open=3`, `+8.05%`) и `13.87%` (`max_open=2`, `+6.27%`), а при изолированных слотах (`Equal Weight`) портфель проходит год с просадкой `2.85%` (`+1.72%`).
+
+## Быстрый старт
+
+### 1. Установка зависимостей
+
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# Linux / macOS:
+# source .venv/bin/activate
+
+pip install -e .
