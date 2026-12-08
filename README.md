@@ -2,7 +2,7 @@
 
 Фреймворк на Python для алгоритмической торговли и реалистичного мультивалютного бэктестинга на **Binance Futures (USDT-M)**.
 
-> **[Скачать полный ZIP-архив v1.2 на Boosty (2 990 ₽)](https://boosty.to/productioncryptol/posts/ССЫЛКА_НА_ПОСТ_V1_2)**
+> **[Скачать полный ZIP-архив v1.2 на Boosty (2 990 ₽)](https://boosty.to/productioncrupto1/posts/bb57dbcb-e8ec-404e-8efb-180dfcb2f841?share=post_link)**
 > *(Мгновенный доступ к файлам после оплаты • Принимаются российские и зарубежные карты)*
 
 ---
