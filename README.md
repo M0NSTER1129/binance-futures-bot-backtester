@@ -1,45 +1,45 @@
 # Binance Futures Bot & Event-Driven Backtester (Python) — v1.2
 
-Фреймворк на Python для алгоритмической торговли и реалистичного мультивалютного бэктестинга на **Binance Futures (USDT-M)**.
+Production-ready Python framework for algorithmic trading and realistic multi-asset backtesting on **Binance Futures (USDT-M)**.
 
-> **[Скачать полный ZIP-архив v1.2 на Boosty (2 990 ₽)](https://boosty.to/productioncrupto1/posts/bb57dbcb-e8ec-404e-8efb-180dfcb2f841?share=post_link)**
-> *(Мгновенный доступ к файлам после оплаты • Принимаются российские и зарубежные карты)*
-
----
-
-## Что нового в v1.2
-
-- **Ускорение движка (< 2 сек на год):** батч-предрасчёт сигналов `precompute_signals()` обрабатывает годовой ряд `15m` (`35 039` баров) меньше чем за 2 секунды со 100% побитовым совпадением (`0 ULP`) с пошаговым онлайн-движком `evaluate()`.
-- **Каузальный фильтр старшего тренда (`4h EMA200`):** встроен в ядро и YAML-конфиги, работает строго по закрытым старшим свечам без подглядывания в будущее.
-- **Проверка на корзине из 7 монет за 2 разных года:** тесты на `BTC`, `ETH`, `SOL`, `BNB`, `XRP`, `LINK`, `AVAX` за периоды `2024–2025` (слепой OOS) и `2025–2026` (падающий рынок) на единых базовых параметрах без подгонки под отдельные альты.
-- **66 автотестов и строгая типизация:** полное покрытие `pytest` (`66/66`), проверка линтером `ruff` и `mypy --strict`.
+> **[Get full v1.2 ZIP archive on Boosty (~$35 / 2 990 ₽)](https://boosty.to/productioncryptol/posts/YOUR_BOOSTY_POST_LINK)**
+> *(Instant file access after payment • International & Russian cards accepted)*
 
 ---
 
-## Ключевые особенности
+## What's New in v1.2
 
-- **Нулевой Look-Ahead Bias:** исполнение строго на открытии бара `t+1`, каузальное выравнивание старших таймфреймов (`15m` + `1h` + `4h`) и фандинга.
-- **Реальные комиссии и исторический фандинг:** учёт 8-часовых ставок финансирования Binance (`.parquet`) и комиссий напрямую при клиринге портфеля.
-- **Стресс-тест проскальзывания и риск-менеджмент:** отдельный параметр `stop_slippage_pct` для стоп-ордеров, динамический расчёт стопа по волатильности и 500 симуляций Монте-Карло.
-- **Готовая сборка под запуск:** YAML-конфиги стратегий, `.env.example`, `docker-compose.yml` и пошаговая документация внутри архива.
+- **Sub-2s Vectorized Backtest Engine:** Batch signal precomputation (`precompute_signals()`) processes a full year of `15m` bars (`35,039` candles) in **< 2 seconds** with bit-exact parity (`0 ULP`) against the step-by-step online `evaluate()` engine.
+- **Causal Higher-Timeframe Trend Filter (`4h EMA200`):** Built into the core engine and YAML configs using strictly closed higher-timeframe bars to filter counter-trend entries.
+- **7-Asset Portfolio Validation (2 Years, Unoptimized):** Tested across `BTC`, `ETH`, `SOL`, `BNB`, `XRP`, `LINK`, and `AVAX` on two distinct market regimes (`2024–2025` OOS & `2025–2026` bear market) using unified baseline parameters without per-coin parameter tuning.
+- **Expanded Test Suite (`66/66` Passing):** Full `pytest` coverage, strict static typing (`mypy --strict`), and `ruff` linting.
 
 ---
 
-## Результаты бэктеста (корзина из 7 монет, пул $10 000, реальные данные Binance USDT-M)
+## Key Features
 
-Все 7 пар прогнаны на одинаковых базовых параметрах (`15m` + `1h` MTF + `4h EMA200`, Long + Short) с учётом реальных комиссий и фандинга — без подбора параметров под каждую монету.
+- **Strict Causality:** Orders execute strictly on the `t+1` bar open; higher-timeframe aggregations (`15m` + `1h` + `4h`) and funding rates use backward-only alignment to prevent look-ahead bias.
+- **Real Historical Funding & Commissions:** Uses actual Binance 8-hour funding rates (`.parquet`) and taker fees applied directly to portfolio equity during clearing.
+- **Stop-Order Slippage Stress Test:** Dedicated `stop_slippage_pct` penalty, volatility-based stop sizing, and 500-run Monte Carlo simulations.
+- **Ready-to-Use Configs & Docker:** YAML strategy configs, `.env.example`, `docker-compose.yml`, and step-by-step setup documentation inside the archive.
 
-### 1. Сводка по двум разным рыночным годам (2024–2026)
+---
 
-| Период и режим рынка | Риск / сделку | Сделки (L / S) | Win Rate | Profit Factor | Net PnL ($ / %) | Max DD | Sharpe | Buy & Hold (бенчмарк) |
+## Portfolio Backtest Results (7 Pairs, $10,000 Pool, Real Binance USDT-M Data)
+
+All pairs run identical baseline parameters (`15m` + `1h` MTF + `4h EMA200`, Long + Short) with real fees and historical funding included—no per-coin curve fitting.
+
+### 1. Cross-Regime Summary (2024–2026)
+
+| Period & Market Regime | Risk / Trade | Trades (L / S) | Win Rate | Profit Factor | Net PnL ($ / %) | Max Drawdown | Sharpe | Benchmark (Buy & Hold) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **2025–2026** (падающий рынок) | 0.50% | 320 (105 / 215) | 28.75% | 1.14 | **+$1 201.51 (+12.02%)** | 17.63% | +0.75 | Монеты в минусе от `-32.6%` до `-57.5%` |
-| **2024–2025** (слепой OOS) | 0.50% | 233 (95 / 138) | 30.90% | 1.20 | **+$1 605.43 (+16.05%)** | 8.32% | +1.16 | +22.97% *(Max DD 50.87%)* |
-| **2024–2025** (слепой OOS, оптимум) | **0.25%** | **243 (98 / 145)** | **32.10%** | **1.27** | **+$1 284.56 (+12.85%)** | **4.44%** | **+1.53** | +22.97% *(Max DD 50.87%)* |
+| **2025–2026** (Bear Market) | 0.50% | 320 (105 / 215) | 28.75% | 1.14 | **+$1,201.51 (+12.02%)** | 17.63% | +0.75 | Coins down `-32.6%` to `-57.5%` |
+| **2024–2025** (Out-of-Sample) | 0.50% | 233 (95 / 138) | 30.90% | 1.20 | **+$1,605.43 (+16.05%)** | 8.32% | +1.16 | +22.97% *(Max DD 50.87%)* |
+| **2024–2025** (Out-of-Sample, Optimal) | **0.25%** | **243 (98 / 145)** | **32.10%** | **1.27** | **+$1,284.56 (+12.85%)** | **4.44%** | **+1.53** | +22.97% *(Max DD 50.87%)* |
 
-### 2. Разбивка по монетам — 2024–2025 OOS (риск 0.25% на сделку)
+### 2. Per-Asset Breakdown — 2024–2025 Out-of-Sample (`0.25%` Risk / Trade)
 
-| Инструмент / Портфель | Сделки (L / S) | Win Rate | PF | Net PnL ($ / %) | Max DD | Sharpe | Buy & Hold |
+| Pair / Portfolio | Trades (L / S) | Win Rate | PF | Net PnL ($ / %) | Max DD | Sharpe | Buy & Hold |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **BTCUSDT** | 29 (9 / 20) | 34.48% | 1.39 | +$192.40 (+1.92%) | 2.05% | +0.82 | +7.25% |
 | **ETHUSDT** | 26 (15 / 11) | 26.92% | 0.98 | -$12.68 (-0.13%) | 1.88% | -0.04 | +0.87% |
@@ -48,14 +48,14 @@
 | **XRPUSDT** | 32 (10 / 22) | 28.12% | 1.04 | +$25.98 (+0.26%) | 2.51% | +0.12 | +187.30% |
 | **LINKUSDT** | 27 (10 / 17) | 44.44% | 2.17 | +$482.97 (+4.83%) | 1.26% | +1.76 | +5.27% |
 | **AVAXUSDT** | 45 (20 / 25) | 31.11% | 1.23 | +$236.90 (+2.37%) | 3.83% | +0.85 | -51.94% |
-| **ИТОГО: ПУЛ $10 000** | **243 (98 / 145)** | **32.10%** | **1.27** | **+$1 284.56 (+12.85%)** | **4.44%** | **+1.53** | **+22.97%** *(EW B&H)* |
+| **PORTFOLIO ($10,000)** | **243 (98 / 145)** | **32.10%** | **1.27** | **+$1,284.56 (+12.85%)** | **4.44%** | **+1.53** | **+22.97%** *(EW B&H)* |
 
 ---
 
-*Если у вас есть своя торговая стратегия (например, на TradingView) и нужно перенести её на этот каркас, проверить с реальным фандингом и завернуть в Docker — пишите в личные сообщения на Boosty.*
+*Have a custom strategy (e.g., on TradingView) that you want ported onto this framework, tested with real funding, and Dockerized? Feel free to message me on Boosty.*
 
 ---
 
-## Дисклеймер
+## Disclaimer
 
-Программное обеспечение предоставляется исключительно в исследовательских и образовательных целях и не является индивидуальной инвестиционной рекомендацией. Результаты исторического тестирования не гарантируют аналогичной доходности в будущем.
+This software is provided for educational and quantitative research purposes only and does not constitute financial or investment advice. Past backtest performance does not guarantee future live trading results.
